@@ -1,0 +1,8 @@
+# Environnement et caches Python
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+
+# Inputs Advent of Code : personnels, à ne pas publier
+inputs/
