@@ -1,28 +1,29 @@
 with open("input.txt", "r") as f:
     lines = f.readlines()
 
-i1 = 0
-i2 = 0
-i3 = 0
+i1 = -1
+i2 = -1
+i3 = -1
 
-dict = {}
-dict[0]=0
+ids = {}
+ids[-1] = 0
+
 for line in lines:
-    line = int(line)
-    if line in dict:
-        dict[line] += 1
+    nb = int(line)
+    if nb in ids:
+        ids[nb] += 1
     else:
-        dict[line] = 1
+        ids[nb] = 1
 
-for id in dict:
-    if dict[i1]<dict[id]:
-        i3=i2
-        i2=i1
-        i1=id
-    elif dict[i2]<dict[id]:
-        i3=i2
-        i2=id
-    elif dict[i3]<dict[id]:
-        i3=id
+for i in ids:
+    if ids[i1] < ids[i]:
+        i3 = i2
+        i2 = i1
+        i1 = i
+    elif ids[i2] < ids[i]:
+        i3 = i2
+        i2 = i
+    elif ids[i3] < ids[i]:
+        i3 = i
 
-print(i1*i2*i3)
+print(i1 * i2 * i3)
