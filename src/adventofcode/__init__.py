@@ -18,10 +18,18 @@ def main() -> None:
         test_file = ROOT / "tests" / f"y{args.year}" / f"test_day{args.day:02d}.py"
         sys.exit(pytest.main([str(test_file)]))
 
+    name = f"adventofcode.y{args.year}.day{args.day:02d}"
     try:
-        module = importlib.import_module(f"adventofcode.y{args.year}.day{args.day:02d}")
-        data = read_input(args.year, args.day)
-        print(f"Partie 1 : {module.part1(data)}")
-        print(f"Partie 2 : {module.part2(data)}")
-    except ModuleNotFoundError:
-        print(f"Jour {args.day:02d} pas encore écrit")
+        module = importlib.import_module(name)
+    except ModuleNotFoundError as e:
+        if e.name != name:
+            raise
+        sys.exit(f"Jour {args.day:02d} pas encore écrit")
+    except FileNotFoundError as e:
+        if e.name != name:
+            raise
+        sys.exit(f"Input manquant")
+
+    data = read_input(args.year, args.day)
+    print(f"Partie 1 : {module.part1(data)}")
+    print(f"Partie 2 : {module.part2(data)}")
