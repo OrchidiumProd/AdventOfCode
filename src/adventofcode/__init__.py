@@ -25,11 +25,12 @@ def main() -> None:
         if e.name != name:
             raise
         sys.exit(f"Jour {args.day:02d} pas encore écrit")
+    try:
+        data = read_input(args.year, args.day)
     except FileNotFoundError as e:
         if e.name != name:
             raise
-        sys.exit(f"Input manquant")
+        sys.exit(f"Input manquant : {e.filename}")
 
-    data = read_input(args.year, args.day)
     print(f"Partie 1 : {module.part1(data)}")
     print(f"Partie 2 : {module.part2(data)}")

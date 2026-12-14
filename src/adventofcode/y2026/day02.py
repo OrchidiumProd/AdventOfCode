@@ -1,18 +1,19 @@
 from collections import Counter
 
 CYCLE = "roygbv"
-checkpoints = {c: i for i, c in enumerate(CYCLE)}
-ORDER = "r"+CYCLE[:0:-1]
+CHECKPOINTS = {c: i for i, c in enumerate(CYCLE)}
+ORDER = "r" + CYCLE[:0:-1]
+
 
 def dist(a: str, b: str) -> int:
     if a == b:
         return len(CYCLE)
-    return (checkpoints[b] - checkpoints[a]) % 6
+    return (CHECKPOINTS[b] - CHECKPOINTS[a]) % len(CYCLE)
 
 
 def rearrange(data: str) -> str:
     occ = Counter(data)
-    return "".join(c*occ[c] for c in ORDER)
+    return "".join(c * occ[c] for c in ORDER)
 
 
 def part1(data: str) -> int:
