@@ -28,8 +28,6 @@ def main() -> None:
     try:
         data = read_input(args.year, args.day)
     except FileNotFoundError as e:
-        if e.name != name:
-            raise
         sys.exit(f"Input manquant : {e.filename}")
 
     print(f"Partie 1 : {module.part1(data)}")
