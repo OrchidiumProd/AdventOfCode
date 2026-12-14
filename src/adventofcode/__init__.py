@@ -10,13 +10,17 @@ def main() -> None:
     parser.add_argument("day", type=int, help="numéro du jour")
     parser.add_argument("mode", nargs="?", choices=["day", "test"], default="day")
     parser.add_argument("--year", type=int, default=2026)
+    parser.add_argument("-p", "--part", type=int, choices=[1, 2])
     args = parser.parse_args()
 
     if args.mode == "test":
         import pytest
 
         test_file = ROOT / "tests" / f"y{args.year}" / f"test_day{args.day:02d}.py"
-        sys.exit(pytest.main([str(test_file)]))
+        pytest_args = [str(test_file)]
+        if args.part:
+            pytest_args += ["-k", f"part{args.part}"]
+        sys.exit(pytest.main(pytest_args))
 
     name = f"adventofcode.y{args.year}.day{args.day:02d}"
     try:
@@ -30,5 +34,10 @@ def main() -> None:
     except FileNotFoundError as e:
         sys.exit(f"Input manquant : {e.filename}")
 
-    print(f"Partie 1 : {module.part1(data)}")
-    print(f"Partie 2 : {module.part2(data)}")
+    parts = [args.part] if args.part else [1, 2]
+    for p in parts:
+        func = getattr(module, f"part{p}", None)
+        if func is None:
+            print(f"Partie {p} pas encore écrite")
+        else:
+            print(f"Partie {p} : {func(data)}")
