@@ -1,5 +1,4 @@
 import operator
-from pathlib import Path
 from typing import Callable
 
 
@@ -45,10 +44,3 @@ def part1(data: str) -> int:
 def part2(data: str) -> int:
     ids = count(data)
     return select(sum(ids.values()), operator.gt, ids)
-
-
-if __name__ == "__main__":
-    ROOT = Path(__file__).resolve().parents[3]
-    data = Path(ROOT / "inputs" / "2026" / "day01.txt").read_text()
-    print(f"1st part: {part1(data)}")
-    print(f"2nd part: {part2(data)}")
