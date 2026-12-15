@@ -15,10 +15,7 @@ def is_pattern(code, k) -> bool:
 
 
 def part1(data: str) -> int:
-    total = 0
-    for code in data.splitlines():
-        total += size_pattern(code)
-    return total
+    return sum([size_pattern(code) for code in data.splitlines()])
 
 
 def part2(data: str) -> int:
