@@ -1,29 +1,25 @@
-def cost(code: str) -> int:
+def size_pattern(code: str) -> int:
     for k in range(1, len(code)):
-        if lmotif(code, k):
+        if is_pattern(code, k):
             return k
     return len(code)
 
 
-def lmotif(code, k) -> bool:
+def is_pattern(code, k) -> bool:
     for i in range(k):
-        q = i
-        c = code[q]
-        while q < len(code):
-            if c == "?" and code[q] != "?":
-                c = code[q]
-            if code[q] != c and code[q] != "?":
-                return False
-            q += k
+        colors = set(code[i::k])
+        colors.discard("?")
+        if len(colors) > 1:
+            return False
     return True
 
 
 def part1(data: str) -> int:
     total = 0
     for code in data.splitlines():
-        total += cost(code)
+        total += size_pattern(code)
     return total
 
 
 def part2(data: str) -> int:
-    return cost("".join(data.splitlines()))
+    return size_pattern("".join(data.splitlines()))
