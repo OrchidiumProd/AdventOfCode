@@ -11,12 +11,7 @@ def isSquare(i, j, vx, vy, ps) -> bool:
 
 
 def corners(i, j, vx, vy):
-    (wx, wy) = perp(vx, vy)
-    return [(i + wx, j + wy), (i + vx + wx, j + vy + wy)]
-
-
-def perp(vx, vy):
-    return (vy, -vx)
+    return [(i + vy, j - vx), (i + vx + vy, j + vy - vx)]
 
 
 def points(data: str):
@@ -29,21 +24,13 @@ def points(data: str):
     return cornerSet
 
 
-def goodVrot(vx, vy):
-    return vx > 0 and vy >= 0
-
-
-def goodV(vx, vy):
-    return vx > 0 and vy == 0
-
-
 def part1(data: str) -> int:
     total = 0
     ps = points(data)
-    segments = product(ps, ps)
-    for (i, j), (m, n) in segments:
-        if goodV(m - i, n - j) and isSquare(i, j, m - i, n - j, ps):
-            total += 1
+    for i, j in ps:
+        for m, n in ps:
+            if j == n and m > i and isSquare(i, j, m - i, 0, ps):
+                total += 1
     return total
 
 
@@ -52,6 +39,7 @@ def part2(data: str) -> int:
     ps = points(data)
     segments = product(ps, ps)
     for (i, j), (m, n) in segments:
-        if goodVrot(m - i, n - j) and isSquare(i, j, m - i, n - j, ps):
+        vx, vy = m - i, n - j
+        if vx > 0 and vy >= 0 and isSquare(i, j, vx, vy, ps):
             total += 1
     return total
