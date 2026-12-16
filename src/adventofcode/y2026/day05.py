@@ -52,15 +52,17 @@ def read_buttons(data: str) -> list:
 def part1(data: str) -> int:
     buttons = read_buttons(data)
     seen = set()
-    basket = {(0, 0)}
-    while basket:
-        (nb, i) = basket.pop()
-        if nb not in seen:
+    prox = {0}
+    for i in range(4):
+        curr = prox
+        prox = set()
+        for nb in curr:
             seen.add(nb)
-            for button, args in buttons:
-                k = button(nb, args)
-                if i < 3:
-                    basket.add((k, i + 1))
+            if i < 3:
+                for button, args in buttons:
+                    k = button(nb, args)
+                    if k not in seen:
+                        prox.add((k))
     return sum(seen)
 
 
