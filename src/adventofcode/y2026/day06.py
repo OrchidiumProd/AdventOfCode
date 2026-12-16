@@ -33,7 +33,7 @@ def remove(graph: dict, u: int) -> None:
 
 
 def part1(data: str) -> int:
-    graph = read_graph(data)
+    graph = read_graph(data.split("\n\n")[0])
     while len(graph) > 1:
         toDel = set()
         for u in graph.keys():
@@ -107,11 +107,12 @@ def turn(coords, xm, ym):
         coords[u] = [(y - ym) + xm, (xm - x) + ym]
 
 
-def part2(data: str, obj: str) -> str:
+def part2(data: str) -> str:
+    [data, obj] = data.split("\n\n")
     infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
-    offset(coords, coords[1][0] - infos[0], coords[1][1] - infos[1])
+    offset(coords, infos[0] - coords[1][0], infos[1] - coords[1][1])
     for _ in range(2):
         for _ in range(4):
             if (
