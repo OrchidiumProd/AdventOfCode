@@ -55,11 +55,12 @@ def part1(data: str) -> int:
     basket = {(0, 0)}
     while basket:
         (nb, i) = basket.pop()
-        seen.add(nb)
-        for button, args in buttons:
-            k = button(nb, args)
-            if k not in seen and i < 3:
-                basket.add((k, i + 1))
+        if nb not in seen:
+            seen.add(nb)
+            for button, args in buttons:
+                k = button(nb, args)
+                if i < 3:
+                    basket.add((k, i + 1))
     return sum(seen)
 
 
