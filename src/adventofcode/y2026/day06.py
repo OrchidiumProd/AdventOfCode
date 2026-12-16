@@ -56,11 +56,12 @@ def neighboors(graph, placed):
 def blueprint(graph):
     coords = {}
     originId = first_corner(graph)
-    placed = set()
+    placed = {originId}
     coords[originId] = [0, 0]
     i = 0
     for v in graph[originId]:
         coords[v] = [i, (i + 1) % 2]
+        placed.add(v)
         i += 1
     while len(placed) != len(graph.keys()):
         prox = neighboors(graph, placed)
@@ -97,7 +98,7 @@ def offset(coords, offx, offy):
 def flip(coords, xm, ym):
     for u in coords:
         x, y = coords[u]
-        coords[u] = [2 * xm - x, 2 * ym - y]
+        coords[u] = [x, 2 * ym - y]
 
 
 def turn(coords, xm, ym):
@@ -110,17 +111,15 @@ def part2(data: str, obj: str) -> str:
     infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
-    [xm, ym] = coords[part1(data)]
-    for i in range(0, 3, 2):
-        offset(coords, coords[1][0] - infos[i], coords[1][1] - infos[i + 1])
-        for _ in range(2):
-            for _ in range(4):
-                if (
-                    coords[1] == infos[:2]
-                    and coords[2] == infos[2:4]
-                    and coords[3] == infos[4:7]
-                ):
-                    return f"{coords[infos[7]][0]},{coords[infos[7]][1]}"
-                turn(coords, xm, ym)
-            flip(coords, xm, ym)
+    offset(coords, coords[1][0] - infos[0], coords[1][1] - infos[1])
+    for _ in range(2):
+        for _ in range(4):
+            if (
+                coords[1] == infos[:2]
+                and coords[2] == infos[2:4]
+                and coords[3] == infos[4:6]
+            ):
+                return f"{coords[infos[6]][0]},{coords[infos[6]][1]}"
+            turn(coords, infos[0], infos[1])
+        flip(coords, infos[0], infos[1])
     return "fail"
