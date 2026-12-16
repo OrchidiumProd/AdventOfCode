@@ -65,15 +65,19 @@ def blueprint(graph):
     while len(placed) != len(graph.keys()):
         prox = neighboors(graph, placed)
         for p in prox:
+            placed.add(p)
             if len(graph[p] & placed) == 2:
                 p1, p2 = graph[p] & placed
-                coords[p] = [max(p1[0], p2[0]), max(p1[1], p2[1])]
+                coords[p] = [
+                    max(coords[p1][0], coords[p2][0]),
+                    max(coords[p1][1], coords[p2][1]),
+                ]
             else:
-                p1 = graph[p] & placed
-                if p1[0] == 0:
-                    coords[p] = [0, p1[1] + 1]
-                else:
-                    coords[p] = [p1[0] + 1, 0]
+                for p1 in graph[p] & placed:
+                    if coords[p1][0] == 0:
+                        coords[p] = [0, coords[p1][1] + 1]
+                    else:
+                        coords[p] = [coords[p1][0] + 1, 0]
 
     return coords
 
@@ -103,17 +107,20 @@ def turn(coords, xm, ym):
 
 
 def part2(data: str, obj: str) -> str:
-    [x1, y1, x2, y2, x3, y3, i] = read_info(obj)
+    infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
     [xm, ym] = coords[part1(data)]
-    for _ in range(2):
-        for _ in range(4):
-            if (
-                coords[1] == [x1, y1]
-                and coords[2] == [x2, y2]
-                and coords[3] == [x3, y3]
-            ):
-                return f"{coords[i][0]},{coords[i][1]}"
-            turn(coords, xm, ym)
-        flip(coords, xm, ym)
+    for i in range(0, 3, 2):
+        offset(coords, coords[1][0] - infos[i], coords[1][1] - infos[i + 1])
+        for _ in range(2):
+            for _ in range(4):
+                if (
+                    coords[1] == infos[:2]
+                    and coords[2] == infos[2:4]
+                    and coords[3] == infos[4:7]
+                ):
+                    return f"{coords[infos[7]][0]},{coords[infos[7]][1]}"
+                turn(coords, xm, ym)
+            flip(coords, xm, ym)
+    return "fail"
