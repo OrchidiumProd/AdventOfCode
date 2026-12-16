@@ -25,10 +25,6 @@ def bksp(state: int, args: list) -> int:
     return int(res)
 
 
-def nothing(state: int, args: list) -> int:
-    return state
-
-
 def read_buttons(data: str) -> list:
     buttons = []
     inputs = data.split()
@@ -53,17 +49,16 @@ def part1(data: str) -> int:
     buttons = read_buttons(data)
     seen = set()
     prox = {0}
-    for i in range(4):
+    for _ in range(3):
         curr = prox
         prox = set()
         for nb in curr:
             seen.add(nb)
-            if i < 3:
-                for button, args in buttons:
-                    k = button(nb, args)
-                    if k not in seen:
-                        prox.add((k))
-    return sum(seen)
+            for button, args in buttons:
+                k = button(nb, args)
+                if k not in seen:
+                    prox.add(k)
+    return sum(seen | prox)
 
 
 def part2(data: str) -> int:
