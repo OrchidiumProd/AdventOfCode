@@ -22,15 +22,6 @@ def read_info(obj: str) -> list:
     return res + [int(lines[3])]
 
 
-def neighboors(graph, placed):
-    neigh = set()
-    for p in placed:
-        for v in graph[p]:
-            if v not in placed:
-                neigh.add(v)
-    return neigh
-
-
 def first_corner(graph):
     for u in graph:
         if len(graph[u]) == 2:
@@ -57,18 +48,16 @@ def turn(coords, p):
 
 
 def blueprint(graph):
-    coords = {}
     A = first_corner(graph)
     distsA = bfs(graph, {A})
-    n = (max(distsA.values()) + 2) / 2
+    n = (max(distsA.values()) + 2) // 2
     B = [v for v in graph if len(graph[v]) == 2 and distsA[v] == n - 1][0]
-    coords[A] = (0, 0)
-    coords[B] = (n - 1, 0)
+    coords = {}
     distsB = bfs(graph, {B})
     for u in graph:
-        y = (distsB[u] + distsA[u] - n + 1) / 2
+        y = (distsB[u] + distsA[u] - n + 1) // 2
         x = distsA[u] - y
-        coords[u] = (int(x), int(y))
+        coords[u] = (x, y)
     return coords
 
 
@@ -97,7 +86,6 @@ def part2(data: str) -> str:
     infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
-    print(coords)
     offset(coords, (infos[0][0] - coords[1][0], infos[0][1] - coords[1][1]))
     for _ in range(2):
         for _ in range(4):
