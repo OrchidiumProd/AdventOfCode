@@ -1,28 +1,25 @@
+from collections import defaultdict
+
+
 def read_graph(data: str) -> dict:
-    graph = {}
+    graph = defaultdict(set)
     lines = data.splitlines()
     for line in lines:
-        u = int(line.split("-")[0])
-        vs = set([int(x) for x in line.split("-")[1].split(",")])
-        if u in graph:
-            graph[u] = graph[u] | vs
-        else:
-            graph[u] = vs
+        origin, targets = line.split("-")
+        u = int(origin)
+        vs = set([int(x) for x in targets.split(",")])
+        graph[u] = graph[u] | vs
         for v in vs:
-            if v in graph:
-                graph[v].add(u)
-            else:
-                graph[v] = {u}
+            graph[v].add(u)
     return graph
 
 
 def read_info(obj: str) -> list:
     lines = obj.splitlines()
-    x1, y1 = (int(x) for x in lines[0].split(","))
-    x2, y2 = (int(x) for x in lines[1].split(","))
-    x3, y3 = (int(x) for x in lines[2].split(","))
-    i = int(lines[3])
-    return [x1, y1, x2, y2, x3, y3, i]
+    res = []
+    for i in range(3):
+        res.append(tuple(int(x) for x in lines[i].split(",")))
+    return res + [int(lines[3])]
 
 
 def remove(graph: dict, u: int) -> None:
@@ -30,6 +27,70 @@ def remove(graph: dict, u: int) -> None:
     for v in graph.keys():
         if u in graph[v]:
             graph[v].remove(u)
+
+
+def neighboors(graph, placed):
+    neigh = set()
+    for p in placed:
+        for v in graph[p]:
+            if v not in placed:
+                neigh.add(v)
+    return neigh
+
+
+def first_corner(graph):
+    for u in graph:
+        if len(graph[u]) == 2:
+            return u
+
+
+def offset(coords, off):
+    for u in coords:
+        x, y = coords[u]
+        coords[u] = (x + off[0], y + off[1])
+
+
+def flip(coords, ym):
+    for u in coords:
+        x, y = coords[u]
+        coords[u] = [x, 2 * ym - y]
+
+
+def turn(coords, p):
+    xm, ym = p
+    for u in coords:
+        x, y = coords[u]
+        coords[u] = [(y - ym) + xm, (xm - x) + ym]
+
+
+def blueprint(graph):
+    coords = {}
+    originId = first_corner(graph)
+    placed = {originId}
+    coords[originId] = (0, 0)
+    i = 0
+    for v in graph[originId]:
+        coords[v] = (i, (i + 1) % 2)
+        placed.add(v)
+        i += 1
+    while len(placed) != len(graph.keys()):
+        prox = neighboors(graph, placed)
+        for p in prox:
+            placed.add(p)
+            if len(graph[p] & placed) == 2:
+                p1, p2 = graph[p] & placed
+                coords[p] = (
+                    max(coords[p1][0], coords[p2][0]),
+                    max(coords[p1][1], coords[p2][1]),
+                )
+            else:
+                for p1 in graph[p] & placed:
+                    if coords[p1][0] == 0:
+                        coords[p] = (0, coords[p1][1] + 1)
+                    else:
+                        coords[p] = (coords[p1][0] + 1, 0)
+
+    return coords
 
 
 def part1(data: str) -> int:
@@ -44,83 +105,21 @@ def part1(data: str) -> int:
     return [x for x in graph.keys()][0]
 
 
-def neighboors(graph, placed):
-    neigh = set()
-    for p in placed:
-        for v in graph[p]:
-            if v not in placed:
-                neigh.add(v)
-    return neigh
-
-
-def blueprint(graph):
-    coords = {}
-    originId = first_corner(graph)
-    placed = {originId}
-    coords[originId] = [0, 0]
-    i = 0
-    for v in graph[originId]:
-        coords[v] = [i, (i + 1) % 2]
-        placed.add(v)
-        i += 1
-    while len(placed) != len(graph.keys()):
-        prox = neighboors(graph, placed)
-        for p in prox:
-            placed.add(p)
-            if len(graph[p] & placed) == 2:
-                p1, p2 = graph[p] & placed
-                coords[p] = [
-                    max(coords[p1][0], coords[p2][0]),
-                    max(coords[p1][1], coords[p2][1]),
-                ]
-            else:
-                for p1 in graph[p] & placed:
-                    if coords[p1][0] == 0:
-                        coords[p] = [0, coords[p1][1] + 1]
-                    else:
-                        coords[p] = [coords[p1][0] + 1, 0]
-
-    return coords
-
-
-def first_corner(graph):
-    for u in graph:
-        if len(graph[u]) == 2:
-            return u
-
-
-def offset(coords, offx, offy):
-    for u in coords:
-        coords[u][0] += offx
-        coords[u][1] += offy
-
-
-def flip(coords, xm, ym):
-    for u in coords:
-        x, y = coords[u]
-        coords[u] = [x, 2 * ym - y]
-
-
-def turn(coords, xm, ym):
-    for u in coords:
-        x, y = coords[u]
-        coords[u] = [(y - ym) + xm, (xm - x) + ym]
-
-
 def part2(data: str) -> str:
     [data, obj] = data.split("\n\n")
     infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
-    offset(coords, infos[0] - coords[1][0], infos[1] - coords[1][1])
+    offset(coords, (infos[0][0] - coords[1][0], infos[0][1] - coords[1][1]))
     for _ in range(2):
         for _ in range(4):
             if (
-                coords[1] == infos[:2]
-                and coords[2] == infos[2:4]
-                and coords[3] == infos[4:6]
+                coords[1] == tuple(infos[0])
+                and coords[2] == tuple(infos[1])
+                and coords[3] == tuple(infos[2])
+
             ):
-                return f"{coords[infos[6]][0]},{coords[infos[6]][1]}"
-            turn(coords, infos[0], infos[1])
-        flip(coords, infos[0], infos[1])
+                return f"{coords[infos[3]][0]},{coords[infos[3]][1]}"
+            turn(coords, tuple(infos[0]))
+        flip(coords, infos[0][1])
     return "fail"
