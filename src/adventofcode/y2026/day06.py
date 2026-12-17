@@ -1,4 +1,5 @@
 from collections import defaultdict
+from collections import deque
 
 
 def read_graph(data: str) -> dict:
@@ -7,7 +8,7 @@ def read_graph(data: str) -> dict:
     for line in lines:
         origin, targets = line.split("-")
         u = int(origin)
-        vs = set([int(x) for x in targets.split(",")])
+        vs = {int(x) for x in targets.split(",")}
         graph[u] = graph[u] | vs
         for v in vs:
             graph[v].add(u)
@@ -53,14 +54,14 @@ def offset(coords, off):
 def flip(coords, ym):
     for u in coords:
         x, y = coords[u]
-        coords[u] = [x, 2 * ym - y]
+        coords[u] = (x, 2 * ym - y)
 
 
 def turn(coords, p):
     xm, ym = p
     for u in coords:
         x, y = coords[u]
-        coords[u] = [(y - ym) + xm, (xm - x) + ym]
+        coords[u] = ((y - ym) + xm, (xm - x) + ym)
 
 
 def blueprint(graph):
@@ -95,14 +96,19 @@ def blueprint(graph):
 
 def part1(data: str) -> int:
     graph = read_graph(data.split("\n\n")[0])
-    while len(graph) > 1:
-        toDel = set()
-        for u in graph.keys():
-            if len(graph[u]) < 4:
-                toDel.add(u)
-        for d in toDel:
-            remove(graph, d)
-    return [x for x in graph.keys()][0]
+    dists = {}
+    queue = deque()
+    for u in graph.keys():
+        if len(graph[u]) < 4:
+            queue.append(u)
+            dists[u] = 0
+    while queue:
+        u = queue.popleft()
+        for v in graph[u]:
+            if v not in dists:
+                queue.append(v)
+                dists[v] = dists[u] + 1
+    return [k for k in dists if dists[k] == max(dists.values())][0]
 
 
 def part2(data: str) -> str:
@@ -114,9 +120,9 @@ def part2(data: str) -> str:
     for _ in range(2):
         for _ in range(4):
             if (
-                coords[1] == tuple(infos[0])
-                and coords[2] == tuple(infos[1])
-                and coords[3] == tuple(infos[2])
+                coords[1] == infos[0]
+                and coords[2] == infos[1]
+                and coords[3] == infos[2]
 
             ):
                 return f"{coords[infos[3]][0]},{coords[infos[3]][1]}"
