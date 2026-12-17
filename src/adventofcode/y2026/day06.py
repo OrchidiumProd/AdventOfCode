@@ -1,5 +1,4 @@
-from collections import defaultdict
-from collections import deque
+from collections import defaultdict, deque
 
 
 def read_graph(data: str) -> dict:
@@ -21,13 +20,6 @@ def read_info(obj: str) -> list:
     for i in range(3):
         res.append(tuple(int(x) for x in lines[i].split(",")))
     return res + [int(lines[3])]
-
-
-def remove(graph: dict, u: int) -> None:
-    graph.pop(u)
-    for v in graph.keys():
-        if u in graph[v]:
-            graph[v].remove(u)
 
 
 def neighboors(graph, placed):
@@ -66,49 +58,38 @@ def turn(coords, p):
 
 def blueprint(graph):
     coords = {}
-    originId = first_corner(graph)
-    placed = {originId}
-    coords[originId] = (0, 0)
-    i = 0
-    for v in graph[originId]:
-        coords[v] = (i, (i + 1) % 2)
-        placed.add(v)
-        i += 1
-    while len(placed) != len(graph.keys()):
-        prox = neighboors(graph, placed)
-        for p in prox:
-            placed.add(p)
-            if len(graph[p] & placed) == 2:
-                p1, p2 = graph[p] & placed
-                coords[p] = (
-                    max(coords[p1][0], coords[p2][0]),
-                    max(coords[p1][1], coords[p2][1]),
-                )
-            else:
-                for p1 in graph[p] & placed:
-                    if coords[p1][0] == 0:
-                        coords[p] = (0, coords[p1][1] + 1)
-                    else:
-                        coords[p] = (coords[p1][0] + 1, 0)
-
+    A = first_corner(graph)
+    distsA = bfs(graph, {A})
+    n = (max(distsA.values()) + 2) / 2
+    B = [v for v in graph if len(graph[v]) == 2 and distsA[v] == n - 1][0]
+    coords[A] = (0, 0)
+    coords[B] = (n - 1, 0)
+    distsB = bfs(graph, {B})
+    for u in graph:
+        y = (distsB[u] + distsA[u] - n + 1) / 2
+        x = distsA[u] - y
+        coords[u] = (int(x), int(y))
     return coords
 
 
-def part1(data: str) -> int:
-    graph = read_graph(data.split("\n\n")[0])
-    dists = {}
-    queue = deque()
-    for u in graph.keys():
-        if len(graph[u]) < 4:
-            queue.append(u)
-            dists[u] = 0
+def bfs(graph, sources):
+    queue = deque(sources)
+    dists = {u: 0 for u in sources}
     while queue:
         u = queue.popleft()
         for v in graph[u]:
             if v not in dists:
                 queue.append(v)
                 dists[v] = dists[u] + 1
-    return [k for k in dists if dists[k] == max(dists.values())][0]
+    return dists
+
+
+def part1(data: str) -> int:
+    graph = read_graph(data.split("\n\n")[0])
+    border = {u for u in graph if len(graph[u]) < 4}
+    dists = bfs(graph, border)
+    mx = max(dists.values())
+    return [k for k in dists if dists[k] == mx][0]
 
 
 def part2(data: str) -> str:
@@ -116,6 +97,7 @@ def part2(data: str) -> str:
     infos = read_info(obj)
     graph = read_graph(data)
     coords = blueprint(graph)
+    print(coords)
     offset(coords, (infos[0][0] - coords[1][0], infos[0][1] - coords[1][1]))
     for _ in range(2):
         for _ in range(4):
@@ -123,7 +105,6 @@ def part2(data: str) -> str:
                 coords[1] == infos[0]
                 and coords[2] == infos[1]
                 and coords[3] == infos[2]
-
             ):
                 return f"{coords[infos[3]][0]},{coords[infos[3]][1]}"
             turn(coords, tuple(infos[0]))
